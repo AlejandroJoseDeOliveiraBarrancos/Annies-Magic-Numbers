@@ -1,0 +1,31 @@
+services:
+  api:
+    build: ./server
+    container_name: profitability-api
+    ports:
+      - "8000:8000"
+    environment:
+      DATA_DIR: /app/data
+
+      REDIS_URL: redis://redis:6379/0
+
+      CACHE_TTL_TOP_PRODUCTS: "600"
+      CACHE_TTL_TOP_BRANDS: "600"
+      CACHE_TTL_LOSS_MAKERS: "600"
+      CACHE_TTL_DATASETS_OVERVIEW: "300"
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: profitability-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:
